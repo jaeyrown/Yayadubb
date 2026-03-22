@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Yayadub Apartelle | Secure Online Booking & Reservation</title>
+    <meta name="title" content="Yayadub Apartelle | Secure Online Booking & Reservation">
+    <meta name="description" content="Experience seamless room reservations with Yayadub Apartelle. Book your stay, manage your appointments, and enjoy comfort at its best.">
+    <meta name="keywords" content="Yayadub, Apartelle, Hotel Booking, Reservation System, Online Booking Philippines, Accommodation">
+    <meta name="author" content="Yayadub IT Team">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yayadub-system.firebaseapp.com/">
+    <meta property="og:title" content="Yayadub Apartelle - Easy & Fast Room Booking">
+    <meta property="og:description" content="Your home away from home. Sign in to Yayadub to manage your stays and enjoy premium accommodations.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1200">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #84f032 35%, #f7faf5 55%, #f5e82f 80%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);
+            border-radius: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px; width: 100%; max-width: 420px; text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .logo h1 { 
+            color: #333; 
+            font-size: 2.2em; 
+            font-weight: 800; 
+            letter-spacing: 2px;
+            margin-bottom: 5px; 
+            text-transform: uppercase;
+        }
+        .logo h1 span { color: #53c431; }
+
+        .form-group { position: relative; margin-bottom: 20px; }
+        .form-group input { width: 100%; padding: 15px 45px 15px 20px; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 16px; }
+        .form-group i { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        .login-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #53c431 0%, #3a9121 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 20px; }
+        .status-msg { padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; font-size: 14px; border-left: 4px solid; }
+        .error { background: #fff5f5; color: #c53030; border-color: #c53030; }
+        .success { background: #f0fff4; color: #2f855a; border-color: #2f855a; }
+        .divider { text-align: center; margin: 25px 0; position: relative; color: #bbb; font-size: 13px; }
+        .divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #eee; z-index: 1; }
+        .divider span { background: white; padding: 0 15px; position: relative; z-index: 2; }
+        .social-login { display: flex; gap: 12px; margin-bottom: 25px; }
+        .social-btn { flex: 1; padding: 12px; border: 1px solid #e1e5e9; border-radius: 10px; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .register-link a { color: #53c431; text-decoration: none; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>YAYA<span>DUB</span></h1>
+            <p>Sign in to manage your bookings</p>
+        </div>
+
+        <div id="statusBox" class="status-msg"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <input type="email" id="email" placeholder="Email Address" required>
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Password" required>
+                <i class="fas fa-lock"></i>
+            </div>
+            <button type="submit" class="login-btn" id="submitBtn">Sign In</button>
+        </form>
+
+        <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+        <div class="social-login">
+            <button class="social-btn" id="googleBtn"><i class="fab fa-google"></i> Google</button>
+            <button class="social-btn" id="facebookBtn"><i class="fab fa-facebook-f"></i> Facebook</button>
+        </div>
+
+        <div class="register-link">
+            Don't have an account? <a href="register.html">Create one</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnWqzqy3-sRyMDAX6el26doIzs9gqRzJw",
+            authDomain: "yayadub-system.firebaseapp.com",
+            projectId: "yayadub-system",
+            storageBucket: "yayadub-system.firebasestorage.app",
+            messagingSenderId: "1088908083569",
+            appId: "1:1088908083569:web:80237aef69a5669a6276d0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        const loginForm = document.getElementById('loginForm');
+        const statusBox = document.getElementById('statusBox');
+        const submitBtn = document.getElementById('submitBtn');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating...';
+            submitBtn.disabled = true;
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    handleSuccess(userCredential.user);
+                })
+                .catch((error) => {
+                    handleError(error);
+                });
+        });
+
+        document.getElementById('googleBtn').addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).then(res => handleSuccess(res.user)).catch(handleError);
+        });
+
+        document.getElementById('facebookBtn').addEventListener('click', () => {
+            const provider = new firebase.auth.FacebookAuthProvider();
+            auth.signInWithPopup(provider).then(res => handleSuccess(res.user)).catch(handleError);
+        });
+
+        function handleSuccess(user) {
+            statusBox.className = 'status-msg success';
+            statusBox.style.display = 'block';
+            if (user.email === "admin@yayadub.com") {
+                statusBox.textContent = 'Welcome, Admin! Accessing management panel...';
+                setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 1500);
+            } else {
+                statusBox.textContent = 'Login successful! Redirecting to your dashboard...';
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+            }
+        }
+
+        function handleError(error) {
+            statusBox.className = 'status-msg error';
+            statusBox.textContent = error.message;
+            statusBox.style.display = 'block';
+            submitBtn.innerHTML = 'Sign In';
+            submitBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

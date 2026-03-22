@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yayadub - Guest Experience</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #53c431; 
+            --dark: #2d3436; 
+            --light: #f4f7f6; 
+            --white: #ffffff;
+            /* Login Page Colors Gradient */
+            --login-gradient: linear-gradient(135deg, #84f032 35%, #f7faf5 55%, #f5e82f 80%);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); display: flex; min-height: 100vh; color: var(--dark); }
+
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--white); border-right: 1px solid #e1e5e9; display: flex; flex-direction: column; padding: 30px 20px; position: fixed; height: 100vh; z-index: 100; }
+        .logo-section h2 { color: var(--dark); font-size: 24px; margin-bottom: 40px; text-align: center; letter-spacing: 2px; font-weight: 800; }
+        .logo-section h2 span { color: var(--primary); }
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-links li { margin-bottom: 10px; }
+        .nav-links a { text-decoration: none; color: #636e72; padding: 14px 18px; display: flex; align-items: center; gap: 15px; border-radius: 12px; transition: 0.3s; font-weight: 500; }
+        .nav-links a:hover, .nav-links a.active { background: #f0fff0; color: var(--primary); }
+        .nav-links a.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(83, 196, 49, 0.2); }
+
+        /* Main Content */
+        .main-content { flex-grow: 1; margin-left: 280px; padding: 40px; width: calc(100% - 280px); }
+        
+        /* Updated Welcome Banner with Login Touch */
+        .welcome-banner { 
+            background: var(--login-gradient); 
+            color: #2d3436; 
+            padding: 40px; 
+            border-radius: 20px; 
+            margin-bottom: 30px; 
+            position: relative; 
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .welcome-banner h1 { font-size: 32px; margin-bottom: 10px; font-weight: 800; }
+        .welcome-banner p { font-weight: 500; color: #4b5563; }
+        
+        /* Booking Layout */
+        .booking-container { display: grid; grid-template-columns: 2fr 1.2fr; gap: 30px; align-items: start; }
+        
+        /* Room Selection Styling - Now with Max Height and Scroll */
+        .room-selection { background: var(--white); padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); max-height: 85vh; overflow-y: auto; }
+        .section-title { margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 10px; color: var(--dark); font-weight: 700; }
+
+        .room-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .room-card { border: 2px solid #eee; border-radius: 15px; overflow: hidden; cursor: pointer; transition: 0.3s; position: relative; background: white; }
+        .room-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .room-card.selected { border: 3px solid var(--primary); background: #f0fff0; box-shadow: 0 0 15px rgba(83, 196, 49, 0.2); }
+        .room-card img { width: 100%; height: 140px; object-fit: cover; }
+        .room-info { padding: 15px; }
+        .room-info h4 { font-size: 15px; margin-bottom: 4px; color: #333; }
+        .room-info span { color: var(--primary); font-weight: 700; font-size: 14px; }
+        .room-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; z-index: 5; }
+
+        /* Form Styling */
+        .booking-form { background: var(--white); padding: 30px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 40px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; color: #888; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; }
+        .form-group input { width: 100%; padding: 14px; border: 1px solid #e1e5e9; border-radius: 10px; font-size: 14px; outline: none; transition: 0.3s; }
+        .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(83, 196, 49, 0.1); }
+        
+        /* Price Summary Area */
+        .price-summary { background: #f8fafc; padding: 15px; border-radius: 12px; margin-top: 15px; border: 1px dashed #cbd5e1; display: none; }
+        .price-summary div { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+        .total-row { border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 8px; font-weight: 800; color: var(--primary); font-size: 16px !important; }
+
+        .book-now-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 18px; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.3s; font-size: 16px; }
+        .book-now-btn:hover { background: #3a9121; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(83, 196, 49, 0.3); }
+
+        .logout-btn { background: #ffebee; color: #ff4757; border: none; padding: 14px; border-radius: 12px; cursor: pointer; font-weight: 600; margin-top: 20px; width: 100%; transition: 0.3s; }
+        .logout-btn:hover { background: #ff4757; color: white; }
+
+        /* Custom Scrollbar */
+        .room-selection::-webkit-scrollbar { width: 6px; }
+        .room-selection::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="logo-section"><h2>YAYA<span>DUB</span></h2></div>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="my-bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+            <li><a href="services.html"><i class="fas fa-concierge-bell"></i> Services</a></li>
+            <li><a href="profiles.html"><i class="fas fa-user-circle"></i> Profile</a></li>
+        </ul>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </nav>
+
+    <main class="main-content">
+        <div class="welcome-banner">
+            <h1 id="welcomeText">Welcome to Yayadub!</h1>
+            <p>Your comfort is our priority. Choose your perfect stay below.</p>
+            <div style="margin-top: 10px; font-size: 13px; font-weight: 600;" id="userEmail">...</div>
+        </div>
+
+        <div class="booking-container">
+            <div class="room-selection">
+                <h2 class="section-title"><i class="fas fa-door-open"></i> Available Accommodations</h2>
+                <div class="room-grid" id="roomGrid">
+                    
+                    <div class="room-card" onclick="selectRoom(this, 'Room 101', 1200)">
+                        <div class="room-badge">Standard</div>
+                        <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=400">
+                        <div class="room-info"><h4>Room 101</h4><span>₱1,200 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 102', 1200)">
+                        <div class="room-badge">Standard</div>
+                        <img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=400">
+                        <div class="room-info"><h4>Room 102</h4><span>₱1,200 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 103', 1250)">
+                        <div class="room-badge">Standard Plus</div>
+                        <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=400">
+                        <div class="room-info"><h4>Room 103</h4><span>₱1,250 / night</span></div>
+                    </div>
+
+                    <div class="room-card" onclick="selectRoom(this, 'Room 201', 2200)">
+                        <div class="room-badge" style="background:#2ecc71;">Deluxe</div>
+                        <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=400">
+                        <div class="room-info"><h4>Room 201</h4><span>₱2,200 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 202', 2200)">
+                        <div class="room-badge" style="background:#2ecc71;">Deluxe</div>
+                        <img src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=400">
+                        <div class="room-info"><h4>Room 202</h4><span>₱2,200 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 203', 2500)">
+                        <div class="room-badge" style="background:#2ecc71;">Deluxe Suite</div>
+                        <img src="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=400">
+                        <div class="room-info"><h4>Room 203</h4><span>₱2,500 / night</span></div>
+                    </div>
+
+                    <div class="room-card" onclick="selectRoom(this, 'Room 301', 3800)">
+                        <div class="room-badge" style="background:#9b59b6;">Family</div>
+                        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400">
+                        <div class="room-info"><h4>Room 301</h4><span>₱3,800 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 302', 4500)">
+                        <div class="room-badge" style="background:#9b59b6;">Family Suite</div>
+                        <img src="https://images.unsplash.com/photo-1560185007-cde436f6a4d0?w=400">
+                        <div class="room-info"><h4>Room 302</h4><span>₱4,500 / night</span></div>
+                    </div>
+                    <div class="room-card" onclick="selectRoom(this, 'Room 303', 5500)">
+                        <div class="room-badge" style="background:#e67e22;">VIP Suite</div>
+                        <img src="https://images.unsplash.com/photo-1590490359683-658d3d23f972?w=400">
+                        <div class="room-info"><h4>Room 303</h4><span>₱5,500 / night</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-form">
+                <h2 class="section-title"><i class="fas fa-pen-nib"></i> Reservation Form</h2>
+                <div class="form-group">
+                    <label>Selected Room</label>
+                    <input type="text" id="selectedRoom" readonly placeholder="Pick a room from the grid">
+                </div>
+                <div class="form-group">
+                    <label>Guest Full Name</label>
+                    <input type="text" id="guestName" placeholder="Juan Dela Cruz">
+                </div>
+                <div class="form-group">
+                    <label>Check-in Date</label>
+                    <input type="date" id="checkIn" onchange="updatePrice()">
+                </div>
+                <div class="form-group">
+                    <label>Check-out Date</label>
+                    <input type="date" id="checkOut" onchange="updatePrice()">
+                </div>
+
+                <div class="price-summary" id="priceSummary">
+                    <div><span>Room Rate:</span> <span id="summaryRate">₱0</span></div>
+                    <div><span>Nights:</span> <span id="summaryNights">0</span></div>
+                    <div class="total-row"><span>Estimated Total:</span> <span id="summaryTotal">₱0</span></div>
+                </div>
+
+                <button class="book-now-btn" id="submitBtn" onclick="submitBooking()">Confirm Booking</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnWqzqy3-sRyMDAX6el26doIzs9gqRzJw",
+            authDomain: "yayadub-system.firebaseapp.com",
+            projectId: "yayadub-system",
+            storageBucket: "yayadub-system.firebasestorage.app",
+            messagingSenderId: "1088908083569",
+            appId: "1:1088908083569:web:80237aef69a5669a6276d0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let selectedPrice = 0;
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('userEmail').textContent = `Logged in: ${user.email}`;
+                const namePart = user.email.split('@')[0];
+                document.getElementById('welcomeText').textContent = `Mabuhay, ${namePart.charAt(0).toUpperCase() + namePart.slice(1)}!`;
+            } else {
+                window.location.href = 'index.html'; 
+            }
+        });
+
+        function selectRoom(card, name, price) {
+            document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            document.getElementById('selectedRoom').value = name;
+            selectedPrice = price;
+            updatePrice();
+        }
+
+        function updatePrice() {
+            const cin = document.getElementById('checkIn').value;
+            const cout = document.getElementById('checkOut').value;
+            const summary = document.getElementById('priceSummary');
+
+            if (cin && cout && selectedPrice > 0) {
+                const date1 = new Date(cin);
+                const date2 = new Date(cout);
+                const diffTime = date2 - date1;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays > 0) {
+                    summary.style.display = 'block';
+                    document.getElementById('summaryRate').innerText = `₱${selectedPrice.toLocaleString()}`;
+                    document.getElementById('summaryNights').innerText = diffDays;
+                    document.getElementById('summaryTotal').innerText = `₱${(selectedPrice * diffDays).toLocaleString()}`;
+                } else {
+                    summary.style.display = 'none';
+                }
+            }
+        }
+
+        function submitBooking() {
+            const guest = document.getElementById('guestName').value.trim();
+            const room = document.getElementById('selectedRoom').value;
+            const cin = document.getElementById('checkIn').value;
+            const cout = document.getElementById('checkOut').value;
+            const btn = document.getElementById('submitBtn');
+
+            if(!guest || !room || !cin || !cout) {
+                alert("Please complete all details!"); return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            db.collection("bookings").add({
+                guestName: guest,
+                roomNo: room,
+                checkIn: cin,
+                checkOut: cout,
+                status: "Pending",
+                userEmail: auth.currentUser.email,
+                totalPrice: document.getElementById('summaryTotal').innerText,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            })
+            .then(() => {
+                alert("Reservation successfully sent!");
+                window.location.href = 'my-bookings.html';
+            })
+            .catch(err => {
+                alert("Error: " + err.message);
+                btn.disabled = false;
+            });
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            auth.signOut().then(() => window.location.href = 'index.html');
+        });
+    </script>
+</body>
+</html>

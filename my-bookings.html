@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yayadub - My Reservations</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #53c431; --dark: #2d3436; --light: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); margin: 0; display: flex; }
+        
+        .sidebar { width: 280px; background: white; height: 100vh; padding: 30px 20px; position: fixed; border-right: 1px solid #eee; }
+        .main-content { margin-left: 280px; padding: 40px; width: 100%; }
+        
+        .nav-links { list-style: none; margin-top: 40px; }
+        .nav-links a { text-decoration: none; color: #636e72; padding: 15px; display: block; border-radius: 10px; margin-bottom: 10px; }
+        .nav-links a.active { background: var(--primary); color: white; }
+
+        .booking-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--primary); }
+        .status-badge { padding: 6px 15px; border-radius: 20px; font-weight: bold; font-size: 12px; text-transform: uppercase; }
+        .pending { background: #fff3e0; color: #ef6c00; }
+        .approved { background: #e8f5e9; color: #2e7d32; }
+        .rejected { background: #ffebee; color: #c62828; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <h2 style="color: var(--primary); text-align: center;">YAYADUB</h2>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Home / Book Now</a></li>
+            <li><a href="#" class="active"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <h1>My Reservations</h1>
+        <p style="color: #636e72; margin-bottom: 30px;">Tingnan dito ang status ng iyong mga ni-reserve na kwarto.</p>
+        
+        <div id="myBookingsList">
+            <p id="loadingMsg">Loading your bookings...</p>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnWqzqy3-sRyMDAX6el26doIzs9gqRzJw",
+            authDomain: "yayadub-system.firebaseapp.com",
+            projectId: "yayadub-system",
+            storageBucket: "yayadub-system.firebasestorage.app",
+            messagingSenderId: "1088908083569",
+            appId: "1:1088908083569:web:80237aef69a5669a6276d0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                loadUserBookings(user.email);
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        function loadUserBookings(email) {
+            db.collection("bookings").where("userEmail", "==", email).orderBy("timestamp", "desc")
+            .onSnapshot(snapshot => {
+                const list = document.getElementById("myBookingsList");
+                list.innerHTML = "";
+                
+                if (snapshot.empty) {
+                    list.innerHTML = "<p>Wala ka pang nakalistang reservation.</p>";
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    list.innerHTML += `
+                        <div class="booking-card">
+                            <div>
+                                <h3 style="margin:0">${data.roomNo}</h3>
+                                <small style="color:#888">Check-in: ${data.checkIn} | Check-out: ${data.checkOut}</small>
+                            </div>
+                            <span class="status-badge ${data.status.toLowerCase()}">${data.status}</span>
+                        </div>
+                    `;
+                });
+            });
+        }
+    </script>
+</body>
+</html>

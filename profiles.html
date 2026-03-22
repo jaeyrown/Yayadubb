@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Yayadub - My Profile</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #53c431; --dark: #2d3436; --light: #f4f7f6; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); display: flex; margin:0; }
+        
+        /* Sidebar */
+        .sidebar { width: 280px; background: white; height: 100vh; padding: 30px 20px; position: fixed; border-right: 1px solid #eee; }
+        .main-content { margin-left: 280px; padding: 40px; width: calc(100% - 280px); display: flex; justify-content: center; align-items: flex-start; }
+        
+        /* Profile Card */
+        .profile-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 500px; text-align: center; margin-top: 50px; }
+        .profile-pic { width: 100px; height: 100px; background: #f0f2f1; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #ccc; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        h2#dispEmail { color: var(--dark); margin-bottom: 5px; font-size: 20px; word-break: break-all; }
+        
+        .nav-links { list-style: none; padding: 0; margin-top: 40px; }
+        .nav-links a { text-decoration: none; color: #636e72; padding: 15px; display: flex; align-items: center; gap: 10px; border-radius: 10px; transition: 0.3s; }
+        .nav-links a.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(83, 196, 49, 0.2); }
+        .nav-links a:hover:not(.active) { background: #f0fff0; color: var(--primary); }
+
+        /* Logout Button */
+        .btn-logout { 
+            background: #ff4757; color: white; border: none; padding: 15px 40px; 
+            border-radius: 10px; cursor: pointer; font-weight: 600; width: 100%; 
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-logout:hover { background: #ff1f33; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <h2 style="color: var(--primary); text-align: center; letter-spacing: 2px;">YAYADUB</h2>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="my-bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+            <li><a href="services.html"><i class="fas fa-concierge-bell"></i> Services</a></li>
+            <li><a href="profile.html" class="active"><i class="fas fa-user-circle"></i> Profile</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="profile-card">
+            <div class="profile-pic"><i class="fas fa-user"></i></div>
+            <h2 id="dispEmail">Loading...</h2>
+            <p style="color: #636e72; font-size: 14px;">Guest Member</p>
+            <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
+            
+            <button onclick="logout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout Account
+            </button>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        // Inilagay ko na dito ang config mo para ready-to-use na
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnWqzqy3-sRyMDAX6el26doIzs9gqRzJw",
+            authDomain: "yayadub-system.firebaseapp.com",
+            projectId: "yayadub-system",
+            storageBucket: "yayadub-system.firebasestorage.app",
+            messagingSenderId: "1088908083569",
+            appId: "1:1088908083569:web:80237aef69a5669a6276d0"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // Check user session
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // Ipakita ang email ng user sa card
+                document.getElementById('dispEmail').innerText = user.email;
+            } else {
+                // Pag walang user, balik sa login
+                window.location.href = "index.html";
+            }
+        });
+
+        // Logout function
+        function logout() {
+            if(confirm("Are you sure you want to logout?")) {
+                auth.signOut().then(() => {
+                    window.location.href = "index.html";
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
